@@ -1,6 +1,6 @@
 # Biblioteca IA
 
-Taller local y catálogo estático de 185 fichas y doce rutas. La compilación usa Python 3.11 o superior y su biblioteca estándar. Las funciones de cuenta y pago usan APIs web estándar con adaptadores para Cloudflare Pages y Vercel.
+Taller local y catálogo estático de 201 fichas. Incluye una ruta guiada, prácticas avanzadas y un espacio para proyectos. La compilación usa Python 3.11 o superior y su biblioteca estándar. Las funciones de cuenta y pago usan APIs web estándar con adaptadores para Cloudflare Pages y Vercel.
 
 ## 1. Publicar
 
@@ -15,7 +15,7 @@ Taller local y catálogo estático de 185 fichas y doce rutas. La compilación u
 
 ## 2. SEO y Search Console
 
-- Con el origen de producción la compilación genera títulos y descripciones por ficha, URL canónica, vista previa social, migas estructuradas y `sitemap.xml`. El sitemap lista la portada, las 185 fichas, las doce rutas y las cinco herramientas del taller. Las búsquedas, los filtros y los favoritos apuntan canónicamente a la portada. La cuenta y la política de privacidad se excluyen del sitemap.
+- Con el origen de producción la compilación genera títulos y descripciones por ficha, URL canónica, vista previa social, migas estructuradas y `sitemap.xml`. El sitemap lista la portada, las fichas, las rutas de aprendizaje y las páginas del taller. Las búsquedas, los filtros y los favoritos apuntan canónicamente a la portada. La cuenta y la política de privacidad se excluyen del sitemap.
 - Sin origen definido, las páginas llevan `noindex` y `robots.txt` bloquea el rastreo de la versión de revisión. Para evitar que una URL de prueba ya conocida aparezca en buscadores, protege el entorno de revisión con autenticación.
 - En Search Console, añade la propiedad del dominio, verifica el DNS y envía `sitemap.xml`. Comprueba después la portada y una ficha con Inspección de URL. Comprueba que `robots.txt` apunta al mismo dominio, que el sitio no exige inicio de sesión para leer fichas y que cada URL canónica responde correctamente.
 
@@ -51,7 +51,9 @@ Taller local y catálogo estático de 185 fichas y doce rutas. La compilación u
 
 El taller funciona en el navegador. El constructor adapta 12 flujos a la tarea y genera instrucciones distintas para planificar, implementar o revisar. El paquete de contexto reúne archivos y notas. En navegadores compatibles, puedes abrir una carpeta, buscar por ruta y marcar hasta 24 archivos. Las carpetas generadas y los nombres habituales de credenciales quedan fuera de la selección. Los archivos marcados se leen al crear el paquete, que puedes añadir a un prompt existente en la misma pestaña. La opción de ocultar credenciales cubre formatos conocidos y conviene revisar el resultado antes de compartirlo.
 
-El generador de skills parte de un formulario vacío o de una ficha del catálogo y descarga `SKILL.md`. El comparador aplica las mismas reglas de texto y JSON a una batería de hasta 20 parejas. Muestra los criterios aprobados y los casos completos por variante. El informe Markdown guarda el resultado y la batería JSON guarda las salidas y las reglas para volver a ejecutar la prueba; revisa esos datos antes de compartir el archivo. Las listas guardan progreso por flujo.
+El generador de skills parte de un formulario vacío o de una ficha del catálogo y descarga `SKILL.md`. El comparador aplica reglas comunes de texto y JSON a una batería de hasta 20 parejas. Cada caso admite reglas propias para comprobar sus valores esperados. Muestra los criterios aprobados y los casos completos por variante. El informe Markdown guarda el resultado y la batería JSON guarda las salidas y las reglas para volver a ejecutar la prueba; revisa esos datos antes de compartir el archivo. Las listas guardan progreso por flujo.
+
+**Aprende** reúne seis ejercicios interactivos y termina con un proyecto de ejemplo. **Mis proyectos** conserva en el navegador objetivos, stack, restricciones, aceptación, progreso y notas por paso. Puedes descargar un resumen Markdown, exportar e importar el proyecto en JSON y cargar el encargo en el constructor. Estas funciones usan los archivos estáticos y no requieren una cuenta ni una API de IA.
 
 Las recetas están en `contenido/recetas.txt` y los ejemplos copiables en `contenido/snippets/`. Sirve `dist/` por HTTP para revisar los módulos del taller.
 
@@ -63,4 +65,4 @@ python3 -m http.server 8000 --directory dist
 npm test
 ```
 
-El servidor estático sirve el catálogo y permite revisar el HTML. Para el pago de extremo a extremo necesitas cuentas propias, correo configurado, un despliegue HTTPS y las credenciales de prueba. Las pruebas locales del backend simulan las respuestas de Stripe y Supabase. El alojamiento, las cuotas de la base de datos y del correo, y las comisiones por transacción son servicios independientes.
+Las pruebas incluyen compilaciones aisladas para comprobar sitemap, ads.txt, vista previa y el límite entre publicidad y herramientas. El servidor estático sirve el catálogo y permite revisar el HTML. Para el pago de extremo a extremo necesitas cuentas propias, correo configurado, un despliegue HTTPS y las credenciales de prueba. Las pruebas locales del backend simulan las respuestas de Stripe y Supabase. El alojamiento, las cuotas de la base de datos y del correo, y las comisiones por transacción son servicios independientes.
