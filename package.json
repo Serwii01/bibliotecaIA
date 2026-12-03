@@ -1,0 +1,9 @@
+{
+  "name": "biblioteca-ia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python3 generar.py",
+    "test": "node --test \"test/*.test.mjs\" contenido/snippets/filtro.test.mjs"
+  }
+}

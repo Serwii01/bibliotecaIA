@@ -1,0 +1,58 @@
+contexto|Anthropic · Effective context engineering for AI agents|https://www.anthropic.com/research/effective-context-engineering-for-ai-agents
+harness|Anthropic · Effective harnesses for long-running agents|https://www.anthropic.com/research/effective-harnesses-for-long-running-agents
+lost|Liu y otros · Lost in the Middle|https://aclanthology.org/2024.tacl-1.9/
+optimizacion|OpenAI · Model optimization|https://developers.openai.com/api/docs/guides/model-optimization
+cache|OpenAI · Prompt caching|https://developers.openai.com/api/docs/guides/prompt-caching
+rag|Lewis y otros · Retrieval-Augmented Generation|https://proceedings.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html
+faith|Ragas · Faithfulness|https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/
+eval|OpenAI · Evaluation best practices|https://developers.openai.com/api/docs/guides/evaluation-best-practices
+assertions|Promptfoo · Assertions and metrics|https://www.promptfoo.dev/docs/configuration/expected-outputs/
+structured|OpenAI · Structured model outputs|https://developers.openai.com/api/docs/guides/structured-outputs
+function|OpenAI · Function calling|https://developers.openai.com/api/docs/guides/function-calling
+agents|Anthropic · Building effective agents|https://www.anthropic.com/research/building-effective-agents
+langgraph|LangChain · Thinking in LangGraph|https://docs.langchain.com/oss/javascript/langgraph/thinking-in-langgraph
+mcp|Model Context Protocol · Architecture|https://modelcontextprotocol.io/docs/learn/architecture
+skill|Agent Skills · Especificación|https://agentskills.io/specification
+anthropic-skill|Anthropic · Equipping agents with Agent Skills|https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills
+langfuse|Langfuse · Distributed tracing|https://langfuse.com/docs/observability/features/trace-ids-and-distributed-tracing
+phoenix|Arize Phoenix · How tracing works|https://arize.com/docs/phoenix/learn/tracing/how-tracing-works
+hf|Hugging Face · How do Transformers work?|https://huggingface.co/learn/llm-course/chapter1/4
+quant|Hugging Face · Quantization|https://huggingface.co/docs/transformers/quantization/overview
+tiktoken|OpenAI · tiktoken|https://github.com/openai/tiktoken
+hybrid|Elastic · Hybrid search|https://www.elastic.co/docs/solutions/search/hybrid-search
+rrf|Elastic · Reciprocal rank fusion|https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion
+qdrant|Qdrant · Hybrid queries|https://qdrant.tech/documentation/search/hybrid-queries/
+pgvector|pgvector · Documentación|https://github.com/pgvector/pgvector
+chroma|Chroma · Cliente TypeScript|https://docs.trychroma.com/reference/typescript/index
+sbert|Sentence Transformers · Usage|https://sbert.net/docs/sentence_transformer/usage/usage.html
+cross|Sentence Transformers · Cross-Encoder|https://sbert.net/docs/cross_encoder/usage/usage.html
+vllm|vLLM · Online serving|https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/
+llamacpp|ggml-org · llama.cpp|https://github.com/ggml-org/llama.cpp
+openwebui|Open WebUI · Features|https://docs.openwebui.com/features/
+ajv|Ajv · Getting started|https://ajv.js.org/guide/getting-started.html
+whisper|OpenAI · Whisper|https://github.com/openai/whisper
+markitdown|Microsoft · MarkItDown|https://github.com/microsoft/markitdown
+inspector|MCP Inspector · Documentación|https://github.com/modelcontextprotocol/inspector
+otel|OpenTelemetry · GenAI semantic conventions|https://opentelemetry.io/docs/specs/semconv/gen-ai/
+jupyter|Jupyter · Prueba interactiva|https://docs.jupyter.org/es/latest/start/
+notebooklm|Google · NotebookLM|https://notebooklm.google.com/
+chatgpt|OpenAI · ChatGPT|https://chatgpt.com/
+copilot|GitHub · Copilot|https://github.com/features/copilot
+git-diff|Git · git diff|https://git-scm.com/docs/git-diff
+git-bisect|Git · git bisect|https://git-scm.com/docs/git-bisect
+gha|GitHub Actions · Sintaxis|https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+playwright|Playwright · Buenas prácticas|https://playwright.dev/docs/best-practices
+focus|WCAG · Foco visible|https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html
+a11y|The A11Y Project · Checklist|https://www.a11yproject.com/checklist/
+storage|MDN · localStorage|https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage
+pg-tx|PostgreSQL · Transacciones|https://www.postgresql.org/docs/current/tutorial-transactions.html
+pg-explain|PostgreSQL · EXPLAIN|https://www.postgresql.org/docs/current/using-explain.html
+cors|MDN · CORS|https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+problem|IETF · Problem Details, RFC 9457|https://www.rfc-editor.org/rfc/rfc9457.html
+events|Stripe · Webhooks|https://docs.stripe.com/webhooks
+flags|Martin Fowler · Feature Toggles|https://martinfowler.com/articles/feature-toggles.html
+params|MDN · URLSearchParams|https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams
+narrow|TypeScript · Narrowing|https://www.typescriptlang.org/docs/handbook/2/narrowing.html
+redirects|Google Search · Redirecciones|https://developers.google.com/search/docs/crawling-indexing/301-redirects
+vite-env|Vite · Variables y modos|https://vite.dev/guide/env-and-mode
+compose|Docker Compose · Startup order|https://docs.docker.com/compose/how-tos/startup-order/

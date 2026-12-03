@@ -1,0 +1,10 @@
+__pycache__/
+.env
+.env.*
+!.env.example
+.dev.vars*
+.vercel/
+.wrangler/
+node_modules/
+
+/dist/

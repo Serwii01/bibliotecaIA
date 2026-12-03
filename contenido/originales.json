@@ -1,0 +1,74 @@
+[
+  [
+    "Prompts",
+    "Estudio",
+    "Simulacro de examen",
+    "Genera una ronda de práctica y recibe correcciones al terminar.",
+    "Quiero practicar [tema] para una prueba de [nivel]. Genera cinco preguntas: dos de teoría, dos de aplicación y una de detección de errores. Hazlas de una en una. Tras cada respuesta, señala el paso exacto donde me equivoqué y dame una pista. Al final, crea un ejercicio nuevo sobre mi error más frecuente.",
+    "Para JavaScript, prueba con límites de bucles y ordenación numérica. Pide entradas y salidas concretas para comprobar cada respuesta."
+  ],
+  [
+    "Skills",
+    "Programación",
+    "Revisión de cambios de código",
+    "Aplica el mismo procedimiento de revisión a cada cambio.",
+    "---\nname: revisar-cambios\ndescription: Revisa un diff y su impacto en el comportamiento existente.\n---\n1. Lee el diff y el código que llama a las funciones afectadas.\n2. Comprueba entradas vacías, límites y compatibilidad con datos previos.\n3. Para cada problema, indica archivo, línea, condición y resultado observable.\n4. Si faltan datos, indica qué prueba permitiría confirmar el problema.",
+    "Guarda la plantilla como SKILL.md si tu asistente admite ese formato. Dale un diff concreto y pide que revise, dejando la edición fuera de la tarea."
+  ],
+  [
+    "Herramientas",
+    "Investigación",
+    "NotebookLM",
+    "Consulta documentos y contrasta respuestas con los pasajes originales.",
+    "https://notebooklm.google.com/",
+    "Carga dos documentos sobre el mismo tema y pregunta en qué coinciden y dónde discrepan. Abre las citas para comprobar si la respuesta conserva el contexto."
+  ],
+  [
+    "Prompts",
+    "Programación",
+    "Depurar un error paso a paso",
+    "Convierte una traza y un fragmento de código en hipótesis comprobables.",
+    "Te paso [código], [entrada], [resultado esperado] y [mensaje de error]. Localiza el primer punto donde el valor observado difiere del esperado. Propón hasta tres causas ordenadas y una comprobación breve por causa. Cuando haya evidencia suficiente, muestra el cambio mínimo y un caso de prueba.",
+    "Incluye la primera línea de la traza que apunte a tu código y retira contraseñas o claves antes de pegarla."
+  ],
+  [
+    "Skills",
+    "Escritura",
+    "Edición de textos",
+    "Reutiliza una pauta que preserva el significado y el tono del borrador.",
+    "---\nname: editar-texto\ndescription: Corrige un borrador conservando su intención y su tono.\n---\n1. Identifica público, propósito y tono del borrador.\n2. Corrige errores y aclara frases ambiguas sin añadir hechos.\n3. Devuelve el texto completo revisado.\n4. Señala aparte hasta tres afirmaciones que convenga verificar.",
+    "Prueba con un correo formal y pide que se conserve la petición y el plazo del mensaje original."
+  ],
+  [
+    "Herramientas",
+    "Uso general",
+    "ChatGPT",
+    "Trabaja con borradores, explicaciones o ejemplos en una conversación.",
+    "https://chatgpt.com/",
+    "Pega dos borradores breves y pide una tabla con diferencias de alcance y tono. Comprueba después cada diferencia en el texto original."
+  ],
+  [
+    "Prompts",
+    "Escritura",
+    "Pasar de apuntes a un informe",
+    "Organiza notas dispersas en un borrador con huecos identificados.",
+    "Convierte [apuntes] en un informe de [extensión] para [público]. Abre con el objetivo, agrupa las evidencias por tema y termina con una conclusión. Si falta una cifra, fecha o referencia, escribe [dato pendiente]. Añade al final tres preguntas para completar el informe.",
+    "Úsalo con notas de una práctica e incluye cualquier estructura de apartados que te hayan pedido."
+  ],
+  [
+    "Skills",
+    "Investigación",
+    "Verificación de afirmaciones",
+    "Sigue un proceso para relacionar cada afirmación con su fuente.",
+    "---\nname: verificar-afirmaciones\ndescription: Contrasta afirmaciones con fuentes identificables.\n---\n1. Extrae las afirmaciones que puedan comprobarse.\n2. Busca una fuente primaria para cada una si tienes acceso web.\n3. Anota enlace, fecha y qué parte de la afirmación respalda.\n4. Clasifica cada afirmación como respaldada, parcial o sin evidencia suficiente.",
+    "Pruébala con un resumen de una noticia. Comprueba si la fecha citada es la del acontecimiento o la de publicación."
+  ],
+  [
+    "Herramientas",
+    "Programación",
+    "GitHub Copilot",
+    "Asistencia contextual para explorar y escribir código en el editor.",
+    "https://github.com/features/copilot",
+    "Abre una función con varios llamadores y pide que explique sus entradas, sus salidas y los errores que propaga. Contrasta la explicación con el código antes de editar."
+  ]
+]
