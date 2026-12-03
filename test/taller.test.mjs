@@ -163,9 +163,27 @@ test('rechaza versiones incompatibles, campos inesperados como entrada y paquete
   const settings = {must: '', mustNot: '', keys: '', rules: '', json: true, caseSensitive: true};
   const item = {name: 'A', a: '{}', b: '{}'};
   assert.throws(() => parseComparisonSuite('no JSON'), /JSON válido/);
-  assert.throws(() => parseComparisonSuite(JSON.stringify({version: 2, cases: [item], settings})), /versión 1/);
+  assert.throws(() => parseComparisonSuite(JSON.stringify({version: 3, cases: [item], settings})), /versión 1/);
   assert.throws(() => parseComparisonSuite(JSON.stringify({version: 1, cases: Array(21).fill(item), settings})), /20 casos/);
   assert.throws(() => parseComparisonSuite(JSON.stringify({version: 1, cases: [{...item, a: {}}], settings})), /caso 1/);
   assert.throws(() => parseComparisonSuite(JSON.stringify({version: 1, cases: [item], settings: {...settings, rules: '/total : invalid'}})), /Tipo desconocido/);
   assert.throws(() => parseComparisonSuite('á'.repeat(600000)), /1 MiB/);
+});
+
+test('las reglas propias detectan valores erróneos aunque ambas variantes pasen el tipo común', () => {
+  const cases = [
+    {name: 'Cero', a: '{"total":0}', b: '{"total":1}', rules: '/total = 0'},
+    {name: 'Decimal', a: '{"total":12.3}', b: '{"total":12.3}', rules: '/total = 12.3'},
+  ];
+  const settings = {must: '', mustNot: '', keys: '', rules: '/total : number', json: false, caseSensitive: true};
+  const suite = parseComparisonSuite(JSON.stringify({version: 2, cases, settings}));
+  assert.deepEqual(suite.cases, cases);
+  const result = evaluateComparisonSuite(suite.cases, {must: [], mustNot: [], keys: [], rules: parseJsonRules(settings.rules)});
+  assert.equal(result.total, 6);
+  assert.deepEqual(result.scores, [6, 5]);
+  assert.deepEqual(result.complete, [2, 1]);
+  assert.deepEqual(result.cases[0].criteria.at(-1).passes, [true, false]);
+  assert.throws(() => parseComparisonSuite(JSON.stringify({version: 2, cases: [
+    cases[0], {...cases[1], rules: '/total = 12,3'},
+  ], settings})), /Caso 2.*valor JSON válido/);
 });

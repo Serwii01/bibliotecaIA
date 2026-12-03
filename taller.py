@@ -133,12 +133,16 @@ def pages(options, skill_options):
 <fieldset class="eval-case"><legend>Caso 1</legend>
 <label for="case-name">Nombre del caso</label><input id="case-name" data-case-field="name" maxlength="100" placeholder="Ejemplo: factura con total cero">
 <div class="field-row"><div><label for="variant-a">Salida A</label><textarea id="variant-a" data-case-field="a" placeholder="Pega texto o JSON." required></textarea></div>
-<div><label for="variant-b">Salida B</label><textarea id="variant-b" data-case-field="b" placeholder="Pega texto o JSON." required></textarea></div></div></fieldset>
+<div><label for="variant-b">Salida B</label><textarea id="variant-b" data-case-field="b" placeholder="Pega texto o JSON." required></textarea></div></div>
+<details class="case-rules"><summary>Reglas JSON de este caso</summary>
+<label for="case-rules">Añade comprobaciones para esta pareja</label><textarea id="case-rules" data-case-field="rules" placeholder="/total = 0"></textarea></details></fieldset>
 </div>
 <template id="case-template">
 <fieldset class="eval-case"><legend></legend><label>Nombre del caso <input data-case-field="name" maxlength="100"></label>
 <div class="field-row"><label>Salida A <textarea data-case-field="a" required></textarea></label>
 <label>Salida B <textarea data-case-field="b" required></textarea></label></div>
+<details class="case-rules"><summary>Reglas JSON de este caso</summary>
+<label>Añade comprobaciones para esta pareja <textarea data-case-field="rules" placeholder="/total = 0"></textarea></label></details>
 <button type="button" data-remove-case>Quitar caso</button></fieldset>
 </template>
 <div class="field-row"><div>{text_field("Texto obligatorio, una condición por línea", "must")}</div>
@@ -152,6 +156,9 @@ def pages(options, skill_options):
 <div class="studio-actions"><button type="submit" class="primary">Comparar salidas</button><button id="sample" type="button">Rellenar con un ejemplo</button><button id="export" type="button" disabled>Descargar informe .md</button></div>
 <p id="eval-status" class="studio-status" role="status"></p></form>
 <section id="eval-result" class="studio-panel eval-result" hidden><h2>Resultado por caso y criterio</h2>
+<div class="field-row"><div><label for="result-filter">Mostrar criterios</label><select id="result-filter">
+<option value="all">Todos</option><option value="failures">Con algún fallo</option><option value="differences">Con resultados distintos</option></select></div>
+<p class="studio-status" id="filtered-results" role="status"></p></div>
 <div class="table-scroll"><table><thead><tr><th scope="col">Criterio</th><th scope="col">Salida A</th><th scope="col">Salida B</th></tr></thead><tbody id="results"></tbody></table></div>
 <p class="studio-status">Estos criterios comprueban reglas literales y estructura. Completa con revisión o pruebas para valorar exactitud.</p></section>'''
     checklist = f'''<div class="check-layout"><section class="studio-panel">
@@ -162,7 +169,7 @@ def pages(options, skill_options):
 <ul id="steps" class="step-list" aria-labelledby="steps-title"></ul>
 <div class="studio-actions"><button class="primary" id="export" type="button">Descargar lista .md</button><button id="clear-checks" type="button">Quitar marcas de este flujo</button></div>
 </section><aside class="studio-panel"><h2>Sigue con este flujo</h2><div class="studio-actions">
-<a class="button" id="link-prompt" href="prompts.html">Generar un prompt →</a><a class="button" id="link-recipe" href="../#catalogo">Abrir la receta →</a></div>
+<a class="button" id="link-prompt" href="prompts.html">Generar un prompt →</a><a class="button" id="link-project" href="proyectos.html">Crear proyecto de este flujo →</a><a class="button" id="link-recipe" href="../#catalogo">Abrir la receta →</a></div>
 <p class="studio-status">El progreso se guarda por flujo en el navegador.</p></aside></div>'''
     return [prompt, context, evaluator, skills, checklist, proyectos.body(options)]
 

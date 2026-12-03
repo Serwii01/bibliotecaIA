@@ -190,3 +190,16 @@
   .learn-layout { grid-template-columns: minmax(0, 1fr); }
   .learn-sidebar { position: static; }
 }
+
+.case-rules { margin: 10px 0; }
+.case-rules summary { cursor: pointer; color: var(--studio-dark); font-weight: 650; }
+#filtered-results { align-self: end; padding-bottom: 8px; }
+
+@media (max-width: 800px) {
+  .bar nav { gap: 14px; }
+}
+@media (max-width: 590px) {
+  .bar { flex-wrap: wrap; gap: 5px 12px; padding: 8px 0 3px; }
+  .bar nav { display: flex; order: 2; width: 100%; gap: 4px 14px; flex-wrap: wrap; }
+  .bar nav a { padding-block: 4px; }
+}

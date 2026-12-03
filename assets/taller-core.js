@@ -233,16 +233,23 @@ export function parseComparisonSuite(text) {
   } catch {
     throw new Error('Selecciona un archivo JSON válido.');
   }
-  if (document?.version !== 1 || !Array.isArray(document.cases) ||
+  const version = document?.version;
+  if ((version !== 1 && version !== 2) || !Array.isArray(document.cases) ||
       !document.cases.length || document.cases.length > maxComparisonCases) {
-    throw new Error('Usa una batería de versión 1 con entre 1 y 20 casos.');
+    throw new Error('Usa una batería de versión 1 o 2 con entre 1 y 20 casos.');
   }
   const cases = document.cases.map((entry, index) => {
     if (typeof entry?.name !== 'string' || entry.name.length > 100 ||
         typeof entry.a !== 'string' || typeof entry.b !== 'string') {
       throw new Error('El caso ' + (index + 1) + ' requiere nombre, salida A y salida B de texto.');
     }
-    return {name: entry.name, a: entry.a, b: entry.b};
+    const result = {name: entry.name, a: entry.a, b: entry.b};
+    if (version === 2) {
+      if (typeof entry.rules !== 'string') throw new Error('Las reglas del caso ' + (index + 1) + ' deben ser texto.');
+      parseCaseRules(entry.rules, index);
+      result.rules = entry.rules;
+    }
+    return result;
   });
   const settings = document.settings;
   const textFields = ['must', 'mustNot', 'keys', 'rules'];
@@ -252,14 +259,21 @@ export function parseComparisonSuite(text) {
     throw new Error('La batería no incluye una configuración de reglas válida.');
   }
   parseJsonRules(settings.rules);
-  return {version: 1, cases,
+  return {version, cases,
     settings: Object.fromEntries([...textFields, ...booleanFields].map(key => [key, settings[key]]))};
 }
 
+function parseCaseRules(input, index) {
+  try { return parseJsonRules(input); }
+  catch (error) { throw new Error('Caso ' + (index + 1) + '. ' + error.message); }
+}
+
 export function evaluateComparisonSuite(cases, settings) {
-  const casesWithResults = cases.map(({name, a, b}, index) => ({
+  const casesWithResults = cases.map(({name, a, b, rules}, index) => ({
     name: name.trim() || 'Caso ' + (index + 1),
-    ...evaluate([a, b], settings),
+    ...evaluate([a, b], {...settings, rules: [
+      ...(settings.rules ?? []), ...parseCaseRules(rules ?? '', index),
+    ]}),
   }));
   const total = casesWithResults.reduce((sum, item) => sum + item.criteria.length, 0);
   const scores = [0, 0];

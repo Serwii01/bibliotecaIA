@@ -41,6 +41,8 @@ STUDY_PATHS = {
 }
 # Las rutas originales conservan sus URL.
 DEV_ROUTES = {
+    "Primeros pasos": ("Tu primer cambio comprobable", "Del objetivo claro a la primera prueba que puedes repetir.",
+                       ("inicio-proyecto-pequeno", "inicio-contexto-minimo", "inicio-pedir-plan", "inicio-prueba-manual")),
     "Proyecto y Git": ("De idea a primer PR", "Empieza, entiende un repo y entrega cambios fáciles de revisar.",
                        ("primer-vertical", "mapa-de-repo", "contrato-de-tarea", "revisar-diff")),
     "Frontend": ("Diseñar interfaces usables", "Construye estados, filtros y recorridos de teclado.",
@@ -54,7 +56,8 @@ DEV_ROUTES = {
     "Despliegue": ("Preparar una release", "Verifica arranque, datos y plan de vuelta.",
                    ("privacidad-de-env", "pipeline-pr", "preview-con-smoke", "rollback-con-datos")),
 }
-for topic, (name, description, steps) in DEV_ROUTES.items():
+for topic in [key for key in DEV_ROUTES if key != "Primeros pasos"] + ["Primeros pasos"]:
+    name, description, steps = DEV_ROUTES[topic]
     ROUTES[topic] = (name, description)
     STUDY_PATHS[topic] = steps
 
@@ -249,7 +252,7 @@ def detail(resource):
     if kind == "Recetas":
         flow_by_topic = {"Proyecto y Git": "repo", "Frontend": "frontend", "API y datos": "api",
                          "Depuración": "debug", "Pruebas": "tests", "Despliegue": "release"}
-        flow = next((key for key, _, recipe in taller.FLOWS if recipe == slug), flow_by_topic[topic])
+        flow = next((key for key, _, recipe in taller.FLOWS if recipe == slug), flow_by_topic.get(topic, "arrancar"))
         details += f'<p class="recipe-cta"><a class="button" href="../taller/prompts.html?flujo={flow}">Adaptar en el constructor →</a></p>'
     exercise_heading = "Datos y resultado esperado" if kind == "Experimentos" else "Pruébalo con este ejemplo"
     return f"""<main id="principal" class="wrap detail">

@@ -210,6 +210,9 @@ export function projects(download) {
     if (dirty) event.preventDefault();
   });
   showProjects();
-  const example = new URLSearchParams(location.search).get('ejemplo');
+  const params = new URLSearchParams(location.search);
+  const example = params.get('ejemplo');
+  const requested = params.get('flujo');
   if (Object.hasOwn(projectSamples, example)) open(projectSamples[example]);
+  else if (flows.some(item => item.id === requested)) open({flow: requested});
 }

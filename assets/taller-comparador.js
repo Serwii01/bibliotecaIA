@@ -12,6 +12,7 @@ export function evaluator(download) {
   const settingIds = {must: 'must', mustNot: 'must-not', keys: 'keys', rules: 'json-rules',
     json: 'json', caseSensitive: 'case-sensitive'};
   let report = '';
+  let groups = [];
   let pending = null;
   let importVersion = 0;
 
@@ -19,7 +20,7 @@ export function evaluator(download) {
   const controls = panel => Array.from(panel.querySelectorAll('[data-case-field]'));
   function readSuite() {
     return {
-      version: 1,
+      version: 2,
       cases: Array.from(cases.children, panel =>
         Object.fromEntries(controls(panel).map(input => [input.dataset.caseField, input.value]))),
       settings: Object.fromEntries(Object.entries(settingIds).map(([key, id]) => {
@@ -47,7 +48,7 @@ export function evaluator(download) {
 
   function addCase(values = {name: '', a: '', b: ''}) {
     const panel = get('case-template').content.firstElementChild.cloneNode(true);
-    for (const input of controls(panel)) input.value = values[input.dataset.caseField];
+    for (const input of controls(panel)) input.value = values[input.dataset.caseField] ?? '';
     panel.querySelector('[data-remove-case]').addEventListener('click', () => {
       const destination = panel.nextElementSibling || panel.previousElementSibling;
       panel.remove();
@@ -60,7 +61,7 @@ export function evaluator(download) {
   }
 
   function applySuite(suite) {
-    for (const input of controls(cases.firstElementChild)) input.value = suite.cases[0][input.dataset.caseField];
+    for (const input of controls(cases.firstElementChild)) input.value = suite.cases[0][input.dataset.caseField] ?? '';
     while (cases.children.length > 1) cases.lastElementChild.remove();
     for (const entry of suite.cases.slice(1)) addCase(entry);
     for (const [key, id] of Object.entries(settingIds)) {
@@ -84,13 +85,20 @@ export function evaluator(download) {
     }
     const settings = {...raw, must: unique(raw.must, /\r?\n/), mustNot: unique(raw.mustNot, /\r?\n/),
       keys: unique(raw.keys, ','), rules};
-    const data = evaluateComparisonSuite(suite.cases, settings);
-    if (!data.total || suite.cases.some(item => !item.a.trim() || !item.b.trim())) {
-      clearResult('Añade las dos salidas en cada caso y al menos un criterio.');
+    let data;
+    try {
+      data = evaluateComparisonSuite(suite.cases, settings);
+    } catch (error) {
+      clearResult(error.message);
+      return;
+    }
+    if (data.cases.some(item => !item.criteria.length) || suite.cases.some(item => !item.a.trim() || !item.b.trim())) {
+      clearResult('Incluye ambas salidas y al menos una regla general o propia por caso.');
       return;
     }
 
     rows.replaceChildren();
+    groups = [];
     const count = data.cases.length;
     const summary = ['A', 'B'].map((label, index) => label + ': ' + data.scores[index] + '/' + data.total +
       ' criterios · ' + data.complete[index] + '/' + count + ' casos completos').join(' | ');
@@ -104,6 +112,8 @@ export function evaluator(download) {
         ' · B ' + item.scores[1] + '/' + item.criteria.length;
       group.append(label);
       rows.append(group);
+      const entries = [];
+      groups.push({group, entries});
       const lines = [];
       for (const {label, passes} of item.criteria) {
         const row = document.createElement('tr');
@@ -118,6 +128,7 @@ export function evaluator(download) {
           row.append(cell);
         }
         rows.append(row);
+        entries.push({row, passes});
         lines.push('- ' + label + ' · A ' + (passes[0] ? 'pasa' : 'falla') + ', B ' + (passes[1] ? 'pasa' : 'falla'));
       }
       markdown.push('## ' + item.name.replace(/[\r\n]/g, ' '), lines.join('\n'));
@@ -126,8 +137,29 @@ export function evaluator(download) {
     result.hidden = false;
     get('export').disabled = false;
     status.textContent = summary;
+    updateResultView();
   }
 
+  function updateResultView() {
+    const filter = get('result-filter').value;
+    let visible = 0;
+    for (const {group, entries} of groups) {
+      let any = false;
+      for (const {row, passes} of entries) {
+        const show = filter === 'all' || (filter === 'failures' && !passes.every(Boolean)) ||
+          (filter === 'differences' && passes[0] !== passes[1]);
+        row.hidden = !show;
+        if (show) {
+          visible++;
+          any = true;
+        }
+      }
+      group.hidden = !any;
+    }
+    get('filtered-results').textContent = visible ? visible + ' criterios visibles.' : 'No hay criterios que coincidan.';
+  }
+
+  get('result-filter').addEventListener('change', updateResultView);
   form.addEventListener('submit', event => { event.preventDefault(); renderComparison(readSuite()); });
   form.addEventListener('input', event => {
     if (event.target !== importInput && (report || status.textContent)) {
@@ -155,7 +187,8 @@ export function evaluator(download) {
     };
     for (const [id, value] of Object.entries(sample)) if (!get(id).value.trim()) get(id).value = value;
     if (empty) {
-      addCase({name: 'Factura con decimales',
+      get('case-rules').value = '/total = 0';
+      addCase({name: 'Factura con decimales', rules: '/total = 12.3',
         a: '{"items":[{"id":"0021"}],"estado":"pendiente","total":12.3}',
         b: '{"items":[{"id":"0021"}],"estado":"pendiente","total":"12,30"}'});
       updateCaseNames();

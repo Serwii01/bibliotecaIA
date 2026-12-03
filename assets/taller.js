@@ -375,6 +375,7 @@ function checklists() {
   function render(saved = true) {
     get('check-description').textContent = flow.description;
     get('link-prompt').href = 'prompts.html?flujo=' + encodeURIComponent(flow.id);
+    get('link-project').href = 'proyectos.html?flujo=' + encodeURIComponent(flow.id);
     get('link-recipe').href = '../fichas/' + flow.recipe + '.html';
     const list = get('steps');
     list.replaceChildren();
