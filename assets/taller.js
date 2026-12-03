@@ -1,5 +1,5 @@
 import {flows} from './flujos.js';
-import {prompt, sensitiveName, contextPackage, evaluate, markdownChecklist, skillDocument, parseJsonRules} from './taller-core.js';
+import {prompt, contextPackage, evaluate, markdownChecklist, skillDocument, parseJsonRules, inspectContextFiles, maxContextFiles, readContextFiles} from './taller-core.js';
 
 const get = id => document.getElementById(id);
 const tool = get('principal').dataset.tool;
@@ -152,99 +152,126 @@ function builder() {
 
 function contextTool() {
   const form = get('context-form');
-  const input = get('files');
+  const folder = get('folder');
   const status = get('file-status');
   const list = get('file-list');
   const submit = form.querySelector('[type=submit]');
-  const decoder = new TextDecoder('utf-8', {fatal: true});
   const setOutput = outputPanel('contexto-repo.md');
   const promptUrl = 'prompts.html' + (requested ? '?flujo=' + encodeURIComponent(getFlow(requested).id) : '');
   get('back-to-prompt').href = promptUrl;
+  get('folder-picker').hidden = !('webkitdirectory' in folder);
+  const pageSize = 60;
+  let visibleLimit = pageSize;
   let version = 0;
   let files = [];
   let transferTask = '';
 
+  function invalidate(message = '') {
+    version++;
+    submit.disabled = false;
+    setOutput('', message);
+  }
+
+  function updateCount(matched) {
+    const selected = files.filter(item => item.selected).length;
+    get('file-count').textContent = selected + ' de ' + maxContextFiles + ' marcados · ' + matched + ' rutas coinciden';
+  }
+
   function renderFiles() {
+    const query = get('file-search').value.trim().toLowerCase();
+    const matching = files.filter(item => item.name.toLowerCase().includes(query));
     list.replaceChildren();
-    for (const file of files) {
+    for (const file of matching.slice(0, visibleLimit)) {
       const row = document.createElement('li');
       const label = document.createElement('label');
       const box = document.createElement('input');
       box.type = 'checkbox';
       box.checked = file.selected;
       box.addEventListener('change', () => {
+        if (box.checked && files.filter(item => item.selected).length >= maxContextFiles) {
+          box.checked = false;
+          get('file-count').textContent = 'Ya hay 24 archivos marcados. Desmarca uno para añadir otro.';
+          return;
+        }
         file.selected = box.checked;
-        setOutput('');
+        invalidate();
+        updateCount(matching.length);
       });
       label.append(box, document.createTextNode(file.name));
       row.append(label);
       list.append(row);
     }
+    get('file-selection').hidden = !files.length;
+    get('more-files').hidden = matching.length <= visibleLimit;
+    updateCount(matching.length);
   }
-  on('files', 'change', async () => {
-    const current = ++version;
-    const selection = Array.from(input.files);
-    const accepted = [];
-    const omitted = [];
-    submit.disabled = true;
-    status.textContent = 'Leyendo archivos…';
-    setOutput('');
-    for (const file of selection.slice(0, 24)) {
-      if (file.size > 128 * 1024 || sensitiveName(file.name)) {
-        omitted.push(file.name);
-        continue;
-      }
-      try {
-        const text = decoder.decode(await file.arrayBuffer());
-        if (text.includes('\0')) omitted.push(file.name);
-        else accepted.push({name: file.webkitRelativePath || file.name, text, selected: true});
-      } catch {
-        omitted.push(file.name);
-      }
-      if (current !== version) return;
-    }
-    if (current !== version) return;
-    files = accepted;
+
+  function importSelection(event) {
+    const currentInput = event.currentTarget;
+    if (!currentInput.files?.length) return;
+    const next = inspectContextFiles(currentInput.files);
+    currentInput.value = '';
+    files = next.files;
+    if (files.length <= maxContextFiles) for (const entry of files) entry.selected = true;
+    visibleLimit = pageSize;
+    get('file-search').value = '';
+    invalidate();
     renderFiles();
-    submit.disabled = false;
-    status.textContent = accepted.length + ' archivos leídos.' +
-      (omitted.length ? ' Omitidos por nombre, tamaño o formato: ' + omitted.join(', ') + '.' : '') +
-      (selection.length > 24 ? ' Se aplicó el límite de 24.' : '');
+    status.textContent = files.length + ' archivos disponibles.' +
+      (next.omitted ? ' Omitidos: ' + next.omitted + ' por tipo, tamaño, duplicación o ruta.' : '') +
+      (files.length > maxContextFiles ? ' Filtra por ruta y marca los archivos que quieras incluir.' : '');
+  }
+  on('files', 'change', importSelection);
+  on('folder', 'change', importSelection);
+  on('file-search', 'input', () => {
+    visibleLimit = pageSize;
+    renderFiles();
+  });
+  on('more-files', 'click', () => {
+    const next = visibleLimit;
+    visibleLimit += pageSize;
+    renderFiles();
+    list.querySelectorAll('input')[next]?.focus();
   });
 
-  on('context-form', 'submit', event => {
+  on('context-form', 'submit', async event => {
     event.preventDefault();
     const task = get('task').value;
     const notes = get('notes').value;
-    const selected = files.filter(file => file.selected);
+    const redact = get('redact').checked;
+    const selected = files.filter(item => item.selected);
     if (!task.trim() || (!notes.trim() && !selected.length)) {
       setOutput('', 'Describe la tarea y añade una nota o un archivo.');
       return;
     }
-    const limit = 180000;
-    const size = selected.reduce((total, file) => total + file.text.length, task.length + notes.length);
-    if (size > limit) {
-      setOutput('', 'El material supera 180 000 caracteres. Reduce la selección.');
+    const current = ++version;
+    submit.disabled = true;
+    setOutput('', 'Preparando el paquete…');
+    const read = await readContextFiles(selected);
+    if (current !== version) return;
+    submit.disabled = false;
+    if (!notes.trim() && !read.files.length) {
+      setOutput('', 'Los archivos seleccionados no se pudieron leer como texto UTF-8. Añade notas o cambia la selección.');
       return;
     }
-    const result = contextPackage({task, notes, files: selected, redact: get('redact').checked});
-    if (result.text.length > limit) {
+    const result = contextPackage({task, notes, files: read.files, redact});
+    if (result.text.length > 180000) {
       setOutput('', 'El paquete supera 180 000 caracteres. Reduce la selección.');
       return;
     }
     transferTask = result.task;
-    setOutput(result.text, selected.length + ' archivos · ' + result.masked + ' coincidencias ocultadas. Revisa antes de compartir.');
+    const skipped = read.skipped.length ? ' Sin texto UTF-8: ' + read.skipped.join(', ') + '.' : '';
+    setOutput(result.text, read.files.length + ' archivos · ' + result.masked +
+      ' coincidencias ocultadas. Revisa antes de compartir.' + skipped);
   });
-  form.addEventListener('input', event => {
-    if (event.target !== input && get('output').value) setOutput('', 'Crea el paquete para incluir tus cambios.');
-  });
+  for (const field of ['task', 'notes', 'redact']) {
+    on(field, 'input', () => invalidate('Crea el paquete para incluir tus cambios.'));
+  }
   on('clear-context', 'click', () => {
-    version++;
     files = [];
     form.reset();
-    submit.disabled = false;
+    invalidate();
     renderFiles();
-    setOutput('');
     status.textContent = 'Selección vaciada.';
   });
   on('transfer', 'click', () => {

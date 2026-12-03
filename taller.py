@@ -85,9 +85,16 @@ def pages(options, skill_options):
     transfer = '<button type="button" id="transfer" disabled>Usar en el constructor</button>'
     context = f'''<div class="studio-grid"><form class="studio-panel" id="context-form">
 <label for="task">Tarea o pregunta sobre el repo</label><input id="task" required placeholder="Qué quieres cambiar">
-<label for="files">Seleccionar archivos de texto</label><input id="files" type="file" multiple aria-describedby="file-hint">
-<p class="studio-status" id="file-hint">Hasta 24 archivos de 128 KiB y 180 000 caracteres de salida. Los archivos se leen en este navegador.</p>
-<ul id="file-list" class="step-list"></ul><p id="file-status" class="studio-status" role="status"></p>
+<div class="field-row"><div><label for="files">Archivos concretos</label><input id="files" type="file" multiple aria-describedby="file-hint"></div>
+<div id="folder-picker" hidden><label for="folder">Carpeta del repositorio</label><input id="folder" type="file" webkitdirectory multiple aria-describedby="file-hint"></div></div>
+<p class="studio-status" id="file-hint">Cada selección sustituye a la anterior. Puedes incluir hasta 24 archivos de 128 KiB y obtener hasta 180 000 caracteres. Solo se leen los archivos marcados, en este navegador.</p>
+<p id="file-status" class="studio-status" role="status"></p>
+<div id="file-selection" hidden>
+<label for="file-search">Filtrar por ruta</label><input id="file-search" type="search" placeholder="Ejemplo: src/, pom.xml o .test">
+<p id="file-count" class="studio-status" role="status"></p>
+<ul id="file-list" class="step-list" aria-label="Archivos disponibles"></ul>
+<button id="more-files" type="button" hidden>Mostrar más archivos</button>
+</div>
 {text_field("Notas, comandos o errores", "notes", "Pega el paso de reproducción, la versión o una traza.")}
 <label class="check-label"><input id="redact" type="checkbox" checked> Ocultar formatos comunes de credenciales</label>
 <p class="studio-status">Revisa la salida antes de compartirla. El detector cubre patrones conocidos.</p>

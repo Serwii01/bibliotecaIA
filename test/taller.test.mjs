@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {prompt, sensitiveName, contextPackage, evaluate, markdownChecklist, skillDocument, parseJsonRules} from '../assets/taller-core.js';
+import {prompt, sensitiveName, contextPackage, evaluate, markdownChecklist, skillDocument, parseJsonRules, inspectContextFiles, readContextFiles} from '../assets/taller-core.js';
 import {readFilters, writeFilters} from '../contenido/snippets/filtros-url.mjs';
 import {latestOnly} from '../contenido/snippets/ultima-peticion.mjs';
 import {parseCents} from '../contenido/snippets/centimos.mjs';
@@ -103,4 +103,41 @@ test('compara rutas anidadas distinguiendo tipos, valores y campos ausentes', ()
   assert.throws(() => parseJsonRules('/a~b : string'), /Escapa/);
   const arrayRules = parseJsonRules('$ : array\n/01 : number\n/1 = 2');
   assert.deepEqual(evaluate(['[1,2]', 'no JSON'], {...config, rules: arrayRules}).scores, [3, 0]);
+});
+
+test('selecciona archivos útiles de un repo sin leer su contenido hasta que se marcan', async () => {
+  const reads = [];
+  function file(path, data, size = 10) {
+    return {
+      name: path.split('/').at(-1), webkitRelativePath: path, size,
+      arrayBuffer: async () => {
+        reads.push(path);
+        return new TextEncoder().encode(data);
+      },
+    };
+  }
+  const input = [
+    file('repo/src/app.js', 'export const count = 0;'),
+    file('repo/test/app.js', 'assert.ok(true);'),
+    file('repo/.env.example', 'PUBLIC_URL='),
+    file('repo/.env.local', ''),
+    file('repo/node_modules/a/index.js', ''),
+    file('repo/dist/index.html', ''),
+    file('repo/assets/logo.png', ''),
+    file('repo/src/large.js', '', 129 * 1024),
+    file('.aws/credentials', ''),
+    file('repo/bin/unknown', '\0'),
+  ];
+  const manifest = inspectContextFiles(input);
+  assert.deepEqual(reads, []);
+  assert.equal(manifest.omitted, 6);
+  assert.deepEqual(manifest.files.map(item => item.name), [
+    'repo/src/app.js', 'repo/test/app.js', 'repo/.env.example', 'repo/bin/unknown',
+  ]);
+  const result = await readContextFiles([manifest.files[0], manifest.files[3]]);
+  assert.deepEqual(reads, ['repo/src/app.js', 'repo/bin/unknown']);
+  assert.deepEqual(result, {
+    files: [{name: 'repo/src/app.js', text: 'export const count = 0;'}],
+    skipped: ['repo/bin/unknown'],
+  });
 });

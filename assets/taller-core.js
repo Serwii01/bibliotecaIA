@@ -173,3 +173,51 @@ export function markdownChecklist(flow, checked) {
   return '# ' + flow.title + '\n\n' + flow.steps.map((step, index) =>
     '- [' + (checked.includes(index) ? 'x' : ' ') + '] ' + step).join('\n') + '\n';
 }
+
+export const maxContextFiles = 24;
+const maxFileBytes = 128 * 1024;
+const generatedFolders = new Set([
+  '.git', '.next', '.venv', '.cache', '.turbo', 'node_modules', 'dist', 'build',
+  'target', 'coverage', '__pycache__',
+]);
+const sensitiveFolders = new Set(['.ssh', '.aws', '.gnupg', '.kube', '.secrets']);
+const binaryExtension = /\.(?:png|jpe?g|gif|webp|ico|avif|pdf|zip|gz|7z|jar|class|exe|dll|so|wasm|woff2?|ttf|mp[34]|mov|webm|sqlite3?|db)$/i;
+
+export function inspectContextFiles(selection) {
+  const files = [];
+  let omitted = 0;
+  const names = new Set();
+  for (const file of selection) {
+    const relative = file.webkitRelativePath;
+    const name = relative || file.name;
+    const path = relative ? relative.toLowerCase().split('/').slice(0, -1) : [];
+    const hidden = path.some(part => sensitiveFolders.has(part)) ||
+      path.slice(1).some(part => generatedFolders.has(part));
+    if (hidden || sensitiveName(file.name) || binaryExtension.test(file.name) || file.size > maxFileBytes) {
+      omitted++;
+      continue;
+    }
+    if (names.has(name)) omitted++;
+    else {
+      names.add(name);
+      files.push({name, file, selected: false});
+    }
+  }
+  return {files, omitted};
+}
+
+export async function readContextFiles(selection) {
+  const decoder = new TextDecoder('utf-8', {fatal: true});
+  const files = [];
+  const skipped = [];
+  for (const {file, name} of selection) {
+    try {
+      const text = decoder.decode(await file.arrayBuffer());
+      if (text.includes('\0')) skipped.push(name);
+      else files.push({name, text});
+    } catch {
+      skipped.push(name);
+    }
+  }
+  return {files, skipped};
+}
