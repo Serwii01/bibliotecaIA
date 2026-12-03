@@ -1,4 +1,5 @@
 import {flows} from './flujos.js';
+import {projectHandoffKey} from './proyectos-core.js';
 import {evaluator} from './taller-comparador.js';
 import {prompt, contextPackage, markdownChecklist, skillDocument, inspectContextFiles, maxContextFiles, readContextFiles} from './taller-core.js';
 
@@ -97,6 +98,28 @@ function builder() {
   }
   on('append-context', 'click', applyIncoming);
   on('discard-context', 'click', clearIncoming);
+  if (new URLSearchParams(location.search).get('proyecto') === '1') {
+    try {
+      const handoff = JSON.parse(sessionStorage.getItem(projectHandoffKey));
+      if (handoff && flows.some(item => item.id === handoff.flow) && typeof handoff.goal === 'string') {
+        get('project-incoming').hidden = false;
+        const finishHandoff = () => {
+          get('project-incoming').hidden = true;
+          try { sessionStorage.removeItem(projectHandoffKey); } catch { /* La pestaña puede funcionar sin almacenamiento. */ }
+        };
+        on('load-project', 'click', () => {
+          for (const field of fields) if (typeof handoff[field] === 'string') get(field).value = handoff[field];
+          select.value = handoff.flow;
+          describe();
+          invalidate();
+          finishHandoff();
+          status.textContent = 'Encargo cargado desde el proyecto. Elige un modo y genera el prompt.';
+          get('goal').focus();
+        });
+        on('discard-project', 'click', finishHandoff);
+      }
+    } catch { /* Se puede rellenar el formulario manualmente. */ }
+  }
 
   function describe() {
     const flow = getFlow(select.value);
@@ -388,5 +411,6 @@ function checklists() {
   render();
 }
 
-const tools = {prompts: builder, contexto: contextTool, evaluar: () => evaluator(download), skills: skillBuilder, checklists};
+const tools = {prompts: builder, contexto: contextTool, evaluar: () => evaluator(download), skills: skillBuilder, checklists,
+  proyectos: async () => (await import('./proyectos.js')).projects(download)};
 tools[tool]();

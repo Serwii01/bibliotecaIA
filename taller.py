@@ -3,12 +3,15 @@ import json
 import re
 from html import escape as e
 
+import proyectos
+
 TOOLS = [
     ("prompts", "Constructor de prompts", "Adapta un encargo al repo, el stack y tus criterios de aceptación.", "⌘"),
     ("contexto", "Paquete de contexto", "Reúne archivos y notas en Markdown para tu asistente.", "▤"),
     ("evaluar", "Comparador A/B", "Compara dos salidas con pruebas de texto y de estructura JSON.", "◫"),
     ("skills", "Generador de skills", "Convierte un procedimiento repetible en un SKILL.md.", "◇"),
     ("checklists", "Listas de trabajo", "Sigue un flujo y guarda su progreso en el navegador.", "✓"),
+    ("proyectos", "Mis proyectos", "Guarda el encargo de tu proyecto, sus comprobaciones y la evidencia.", "▣"),
 ]
 
 FLOWS = [
@@ -76,6 +79,8 @@ def pages(options, skill_options):
 {text_field("Criterios de aceptación", "acceptance", "Incluye entradas y resultados esperados.")}
 {text_field("Contexto adicional", "context", "Pega un diff, notas o el paquete de contexto.")}
 <div class="studio-actions"><a id="open-context" href="contexto.html">Seleccionar archivos para el prompt</a><a id="open-recipe" href="../#catalogo">Consultar la receta</a></div>
+<div id="project-incoming" hidden><p>El proyecto está listo para cargar. Esta acción reemplaza los campos actuales del encargo.</p>
+<div class="studio-actions"><button type="button" id="load-project">Cargar encargo del proyecto</button><button type="button" id="discard-project">Descartar encargo</button></div></div>
 <div id="incoming-panel" hidden><p>Hay un paquete de contexto listo para añadir.</p>
 <div class="studio-actions"><button type="button" id="append-context">Añadir paquete</button><button type="button" id="discard-context">Descartar paquete</button></div></div>
 <div class="studio-actions"><button class="primary" type="submit">Generar prompt</button><button id="sample" type="button">Rellenar con un ejemplo</button>
@@ -159,12 +164,13 @@ def pages(options, skill_options):
 </section><aside class="studio-panel"><h2>Sigue con este flujo</h2><div class="studio-actions">
 <a class="button" id="link-prompt" href="prompts.html">Generar un prompt →</a><a class="button" id="link-recipe" href="../#catalogo">Abrir la receta →</a></div>
 <p class="studio-status">El progreso se guarda por flujo en el navegador.</p></aside></div>'''
-    return [prompt, context, evaluator, skills, checklist]
+    return [prompt, context, evaluator, skills, checklist, proyectos.body(options)]
 
 
 def write_taller(dist, layout, resources):
     directory = dist / "taller"
     directory.mkdir()
+    (dist / "proyectos-ejemplos.js").write_text("export const projectSamples = " + json.dumps(proyectos.SAMPLES, ensure_ascii=False) + ";\n", encoding="utf-8")
     flows = []
     for key, title, slug in FLOWS:
         resource = resources[slug]

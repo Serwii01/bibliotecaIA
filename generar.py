@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 import seo
 import taller
+import aprendizaje
 
 BASE = Path(__file__).resolve().parent
 CONTENT = BASE / "contenido"
@@ -119,6 +120,8 @@ def layout(title, description, body, prefix="", script="", *, path="", page_type
 <a class="brand" href="{prefix}./"><b aria-hidden="true">✳</b> Biblioteca<span>IA</span></a>
 <nav aria-label="Secciones">
 <a href="{prefix}./#taller">Taller</a>
+<a href="{prefix}taller/proyectos.html">Proyectos</a>
+<a href="{prefix}empezar.html">Aprende</a>
 <a href="{prefix}./#rutas">Rutas</a>
 <a href="{prefix}./#catalogo">Catálogo</a>
 </nav>
@@ -286,6 +289,7 @@ for resource in resources:
 
 write_paths()
 taller.write_taller(DIST, layout, by_slug)
+aprendizaje.write_pages(DIST, layout)
 
 (DIST / "legacy.js").write_text("const legacyResourceIds = " + json.dumps([r["slug"] for r in resources[:len(LEGACY)]]) + ";\n")
 ordered = sorted(resources, key=lambda r: (r["kind"] != "Recetas", r["topic"] not in DEV_ROUTES, r["title"].casefold()))
@@ -298,15 +302,15 @@ route_cards = [
 quick_topics = "".join(f'<a href="?tema={topic_urls[topic]}#catalogo">{e(topic)}</a>' for topic in DEV_ROUTES)
 body = f"""<main id="principal" class="wrap">
 <section class="hero dev-hero">
-<div class="hero-text"><h1>Tu taller de <em>desarrollo con IA.</em></h1>
-<p>Prepara el contexto, encarga cambios pequeños y comprueba qué funciona. Para pasar de una idea a un PR que puedas defender.</p>
-<div class="hero-actions"><a class="button primary" href="#taller">Abrir taller ↓</a><a class="button" href="#catalogo">Explorar {len(resources)} fichas</a></div></div>
-<aside class="start-panel" aria-label="Elige una tarea"><h2>¿En qué estás trabajando?</h2>
-<a href="taller/prompts.html?flujo=arrancar">Empezar una app <span aria-hidden="true">→</span></a>
-<a href="taller/checklists.html?flujo=repo">Retomar un repo <span aria-hidden="true">→</span></a>
-<a href="taller/prompts.html?flujo=debug">Depurar un fallo <span aria-hidden="true">→</span></a>
-<a href="taller/checklists.html?flujo=release">Preparar un despliegue <span aria-hidden="true">→</span></a></aside></section>
-<section id="taller" aria-labelledby="taller-title"><div class="heading"><h2 id="taller-title">Herramientas del taller</h2></div>
+<div class="hero-text"><h1>De la idea al <em>cambio probado.</em></h1>
+<p>Aprende a trabajar con IA, prepara el contexto de tu repo y verifica lo que entregas. En un taller en español que funciona desde el navegador.</p>
+<div class="hero-actions"><a class="button primary" href="empezar.html">Empezar desde cero →</a><a class="button" href="taller/proyectos.html">Abrir mis proyectos</a></div></div>
+<aside class="start-panel" aria-label="Elige tu recorrido"><h2>¿Qué quieres hacer hoy?</h2>
+<a href="empezar.html"><span><strong>Aprender con un ejercicio</strong><small>Del primer objetivo a la primera prueba.</small></span><i aria-hidden="true">→</i></a>
+<a href="desarrollo.html"><span><strong>Avanzar en un repo</strong><small>Regresiones, revisiones y despliegues.</small></span><i aria-hidden="true">→</i></a>
+<a href="taller/evaluar.html"><span><strong>Comparar versiones</strong><small>Pruebas reproducibles para dos salidas.</small></span><i aria-hidden="true">→</i></a>
+</aside></section>
+<section id="taller" aria-labelledby="taller-title"><div class="heading"><h2 id="taller-title">Herramientas del taller</h2><span>{len(resources)} fichas en el catálogo</span></div>
 <div class="tools-grid">{taller.home_tools()}</div></section>
 <section id="rutas" aria-labelledby="rutas-title">
 <div class="heading"><h2 id="rutas-title">Rutas de desarrollo</h2><span>{len(taller.FLOWS)} flujos en el taller</span></div>
@@ -346,7 +350,7 @@ billing_privacy = """<h2>Cuenta y pagos</h2>
 <p>Usamos tu correo y un código de acceso para recuperar tu cuenta. Supabase gestiona la autenticación y guarda la relación de tu cuenta con un identificador de cliente. Stripe procesa el pago y devuelve su estado para habilitar la experiencia sin anuncios. Introduces los datos de la tarjeta en Stripe. Las cookies de sesión mantienen tu cuenta activa y se eliminan al cerrar sesión. Consulta la información de privacidad de <a href="https://supabase.com/privacy">Supabase</a> y <a href="https://stripe.com/es/privacy">Stripe</a>.</p>""" if seo.PAYMENTS else ""
 standalone("privacidad.html", "Privacidad", "Uso de datos en el catálogo de Biblioteca IA.", f"""
 <h1>Privacidad</h1>{owner}
-<p>Los favoritos y el progreso de las listas se guardan en este navegador. El constructor guarda un borrador solo al pulsar Guardar borrador. El taller procesa archivos y salidas A/B en el navegador. Puedes borrar el borrador desde el constructor y los datos del sitio desde los ajustes del navegador. Los enlaces externos tienen sus propias políticas de privacidad.</p>
+<p>Los favoritos, proyectos guardados y el progreso de las rutas y listas se guardan en este navegador. Las exportaciones de proyecto se descargan como archivos y pueden incluir las notas y el contexto que hayas escrito. El constructor guarda un borrador solo al pulsar Guardar borrador. El taller procesa archivos y salidas A/B en el navegador. Puedes borrar el borrador desde el constructor y los datos del sitio desde los ajustes del navegador. Los enlaces externos tienen sus propias políticas de privacidad.</p>
 {ads_privacy}{billing_privacy}
 """)
 purchase_contact = f'<p>Para preguntas sobre tu compra o solicitudes de reembolso, escribe a {contact} e indica el correo de tu cuenta.</p>' if contact else ""
