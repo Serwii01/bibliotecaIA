@@ -221,3 +221,54 @@ export async function readContextFiles(selection) {
   }
   return {files, skipped};
 }
+
+export const maxComparisonCases = 20;
+export const maxSuiteBytes = 1024 * 1024;
+
+export function parseComparisonSuite(text) {
+  if (new TextEncoder().encode(text).length > maxSuiteBytes) throw new Error('La batería supera 1 MiB.');
+  let document;
+  try {
+    document = JSON.parse(text);
+  } catch {
+    throw new Error('Selecciona un archivo JSON válido.');
+  }
+  if (document?.version !== 1 || !Array.isArray(document.cases) ||
+      !document.cases.length || document.cases.length > maxComparisonCases) {
+    throw new Error('Usa una batería de versión 1 con entre 1 y 20 casos.');
+  }
+  const cases = document.cases.map((entry, index) => {
+    if (typeof entry?.name !== 'string' || entry.name.length > 100 ||
+        typeof entry.a !== 'string' || typeof entry.b !== 'string') {
+      throw new Error('El caso ' + (index + 1) + ' requiere nombre, salida A y salida B de texto.');
+    }
+    return {name: entry.name, a: entry.a, b: entry.b};
+  });
+  const settings = document.settings;
+  const textFields = ['must', 'mustNot', 'keys', 'rules'];
+  const booleanFields = ['json', 'caseSensitive'];
+  if (!settings || textFields.some(key => typeof settings[key] !== 'string') ||
+      booleanFields.some(key => typeof settings[key] !== 'boolean')) {
+    throw new Error('La batería no incluye una configuración de reglas válida.');
+  }
+  parseJsonRules(settings.rules);
+  return {version: 1, cases,
+    settings: Object.fromEntries([...textFields, ...booleanFields].map(key => [key, settings[key]]))};
+}
+
+export function evaluateComparisonSuite(cases, settings) {
+  const casesWithResults = cases.map(({name, a, b}, index) => ({
+    name: name.trim() || 'Caso ' + (index + 1),
+    ...evaluate([a, b], settings),
+  }));
+  const total = casesWithResults.reduce((sum, item) => sum + item.criteria.length, 0);
+  const scores = [0, 0];
+  const complete = [0, 0];
+  for (const {criteria, scores: pair} of casesWithResults) {
+    pair.forEach((passed, index) => {
+      scores[index] += passed;
+      if (criteria.length && passed === criteria.length) complete[index]++;
+    });
+  }
+  return {cases: casesWithResults, total, scores, complete};
+}

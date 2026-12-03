@@ -1,5 +1,6 @@
 import {flows} from './flujos.js';
-import {prompt, contextPackage, evaluate, markdownChecklist, skillDocument, parseJsonRules, inspectContextFiles, maxContextFiles, readContextFiles} from './taller-core.js';
+import {evaluator} from './taller-comparador.js';
+import {prompt, contextPackage, markdownChecklist, skillDocument, inspectContextFiles, maxContextFiles, readContextFiles} from './taller-core.js';
 
 const get = id => document.getElementById(id);
 const tool = get('principal').dataset.tool;
@@ -22,8 +23,8 @@ function localWrite(key, value) {
   } catch { return false; }
 }
 
-function download(text, name) {
-  const url = URL.createObjectURL(new Blob([text], {type: 'text/markdown;charset=utf-8'}));
+function download(text, name, type = 'text/markdown;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([text], {type}));
   const link = document.createElement('a');
   link.href = url;
   link.download = name;
@@ -329,79 +330,6 @@ async function skillBuilder() {
   });
 }
 
-function evaluator() {
-  const status = get('eval-status');
-  const result = get('eval-result');
-  const rows = get('results');
-  let report = '';
-  const terms = (id, delimiter) => [...new Set(get(id).value.split(delimiter).map(term => term.trim()).filter(Boolean))];
-
-  function clearResult(message) {
-    report = '';
-    result.hidden = true;
-    get('export').disabled = true;
-    status.textContent = message;
-  }
-
-  function run() {
-    let rules;
-    try { rules = parseJsonRules(get('json-rules').value); }
-    catch (error) {
-      clearResult(error.message);
-      get('json-rules').focus();
-      return;
-    }
-    const variants = ['variant-a', 'variant-b'].map(id => get(id).value);
-    const {criteria, scores} = evaluate(variants, {
-      must: terms('must', /\r?\n/), mustNot: terms('must-not', /\r?\n/), keys: terms('keys', ','),
-      json: get('json').checked, caseSensitive: get('case-sensitive').checked, rules,
-    });
-    if (!criteria.length || variants.some(text => !text.trim())) {
-      clearResult('Añade dos salidas y al menos un criterio.');
-      return;
-    }
-    rows.replaceChildren();
-    for (const {label, passes} of criteria) {
-      const row = document.createElement('tr');
-      const heading = document.createElement('th');
-      heading.scope = 'row';
-      heading.textContent = label;
-      row.append(heading);
-      for (const pass of passes) {
-        const cell = document.createElement('td');
-        cell.textContent = pass ? '✓ Pasa' : '✕ Falla';
-        cell.className = pass ? 'test-pass' : 'test-fail';
-        row.append(cell);
-      }
-      rows.append(row);
-    }
-    const summary = 'A: ' + scores[0] + '/' + criteria.length + ' · B: ' + scores[1] + '/' + criteria.length;
-    report = '# Comparación A/B\n\n' + summary + '\n\n' +
-      criteria.map(({label, passes}) => '- ' + label + ' · A ' + (passes[0] ? 'pasa' : 'falla') +
-        ', B ' + (passes[1] ? 'pasa' : 'falla')).join('\n') + '\n';
-    result.hidden = false;
-    get('export').disabled = false;
-    status.textContent = summary;
-  }
-
-  on('evaluator', 'submit', event => { event.preventDefault(); run(); });
-  on('evaluator', 'input', () => {
-    if (report || status.textContent) clearResult(report ? 'Vuelve a comparar para aplicar los cambios.' : '');
-  });
-  on('sample', 'click', () => {
-    const example = {
-      'variant-a': '{"items":[{"id":"0017"}],"estado":"pendiente","total":0}',
-      'variant-b': '{"items":[{"id":17}],"estado":"pendiente","total":null}',
-      'json-rules': '/items/0/id = "0017"\n/total : number\n/estado = "pendiente"',
-    };
-    for (const [id, value] of Object.entries(example)) {
-      if (!get(id).value.trim()) get(id).value = value;
-    }
-    run();
-  });
-  on('export', 'click', () => download(report, 'comparacion-ia.md'));
-}
-
 function checklists() {
   const select = get('flow');
   let flow = getFlow(requested);
@@ -460,5 +388,5 @@ function checklists() {
   render();
 }
 
-const tools = {prompts: builder, contexto: contextTool, evaluar: evaluator, skills: skillBuilder, checklists};
+const tools = {prompts: builder, contexto: contextTool, evaluar: () => evaluator(download), skills: skillBuilder, checklists};
 tools[tool]();

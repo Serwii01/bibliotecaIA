@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {prompt, sensitiveName, contextPackage, evaluate, markdownChecklist, skillDocument, parseJsonRules, inspectContextFiles, readContextFiles} from '../assets/taller-core.js';
+import {prompt, sensitiveName, contextPackage, evaluate, markdownChecklist, skillDocument, parseJsonRules, inspectContextFiles, readContextFiles, evaluateComparisonSuite, parseComparisonSuite} from '../assets/taller-core.js';
 import {readFilters, writeFilters} from '../contenido/snippets/filtros-url.mjs';
 import {latestOnly} from '../contenido/snippets/ultima-peticion.mjs';
 import {parseCents} from '../contenido/snippets/centimos.mjs';
@@ -140,4 +140,32 @@ test('selecciona archivos útiles de un repo sin leer su contenido hasta que se 
     files: [{name: 'repo/src/app.js', text: 'export const count = 0;'}],
     skipped: ['repo/bin/unknown'],
   });
+});
+
+test('importa una batería repetible y aplica las mismas reglas a cada pareja', () => {
+  const document = {version: 1, cases: [
+    {name: 'Total cero', a: '{"total":0}', b: '{"total":"0"}'},
+    {name: '', a: '{"total":null}', b: '{"total":10}'},
+  ], settings: {must: '', mustNot: '', keys: 'total', rules: '/total : integer', json: false, caseSensitive: true}};
+  const suite = parseComparisonSuite(JSON.stringify(document));
+  assert.deepEqual(suite, document);
+  const result = evaluateComparisonSuite(suite.cases, {
+    ...suite.settings, must: [], mustNot: [], keys: ['total'], rules: parseJsonRules(suite.settings.rules),
+  });
+  assert.equal(result.total, 6);
+  assert.deepEqual(result.scores, [5, 5]);
+  assert.deepEqual(result.complete, [1, 1]);
+  assert.equal(result.cases[1].name, 'Caso 2');
+  assert.deepEqual(result.cases[1].scores, [2, 3]);
+});
+
+test('rechaza versiones incompatibles, campos inesperados como entrada y paquetes demasiado grandes', () => {
+  const settings = {must: '', mustNot: '', keys: '', rules: '', json: true, caseSensitive: true};
+  const item = {name: 'A', a: '{}', b: '{}'};
+  assert.throws(() => parseComparisonSuite('no JSON'), /JSON válido/);
+  assert.throws(() => parseComparisonSuite(JSON.stringify({version: 2, cases: [item], settings})), /versión 1/);
+  assert.throws(() => parseComparisonSuite(JSON.stringify({version: 1, cases: Array(21).fill(item), settings})), /20 casos/);
+  assert.throws(() => parseComparisonSuite(JSON.stringify({version: 1, cases: [{...item, a: {}}], settings})), /caso 1/);
+  assert.throws(() => parseComparisonSuite(JSON.stringify({version: 1, cases: [item], settings: {...settings, rules: '/total : invalid'}})), /Tipo desconocido/);
+  assert.throws(() => parseComparisonSuite('á'.repeat(600000)), /1 MiB/);
 });

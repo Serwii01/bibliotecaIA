@@ -135,3 +135,10 @@
   .tools-grid, .field-row { grid-template-columns: minmax(0, 1fr); }
   .start-panel { padding: 13px; }
 }
+
+.suite-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.eval-case { border: 1px solid var(--line); border-radius: 9px; margin: 15px 0; padding: 8px 13px 13px; min-width: 0; }
+.eval-case legend { font-weight: 750; padding: 0 5px; }
+.eval-case [data-case-field="a"], .eval-case [data-case-field="b"] { min-height: 130px; font: 14px/1.55 ui-monospace, Consolas, monospace; }
+.eval-case [data-remove-case] { margin-top: 6px; }
+.eval-case-heading th { background: var(--studio-tint); color: var(--studio-dark); }

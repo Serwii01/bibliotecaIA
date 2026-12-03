@@ -51,7 +51,7 @@ Taller local y catálogo estático de 185 fichas y doce rutas. La compilación u
 
 El taller funciona en el navegador. El constructor adapta 12 flujos a la tarea y genera instrucciones distintas para planificar, implementar o revisar. El paquete de contexto reúne archivos y notas. En navegadores compatibles, puedes abrir una carpeta, buscar por ruta y marcar hasta 24 archivos. Las carpetas generadas y los nombres habituales de credenciales quedan fuera de la selección. Los archivos marcados se leen al crear el paquete, que puedes añadir a un prompt existente en la misma pestaña. La opción de ocultar credenciales cubre formatos conocidos y conviene revisar el resultado antes de compartirlo.
 
-El generador de skills parte de un formulario vacío o de una ficha del catálogo y descarga `SKILL.md`. El comparador comprueba texto y estructura JSON, con reglas por tipo y valor para claves anidadas. Las listas guardan progreso por flujo.
+El generador de skills parte de un formulario vacío o de una ficha del catálogo y descarga `SKILL.md`. El comparador aplica las mismas reglas de texto y JSON a una batería de hasta 20 parejas. Muestra los criterios aprobados y los casos completos por variante. El informe Markdown guarda el resultado y la batería JSON guarda las salidas y las reglas para volver a ejecutar la prueba; revisa esos datos antes de compartir el archivo. Las listas guardan progreso por flujo.
 
 Las recetas están en `contenido/recetas.txt` y los ejemplos copiables en `contenido/snippets/`. Sirve `dist/` por HTTP para revisar los módulos del taller.
 

@@ -117,8 +117,25 @@ def pages(options, skill_options):
 <p class="studio-status" id="skill-status" role="status"></p>
 </form>{output("Skill generada", extension="SKILL.md")}</div>'''
     evaluator = f'''<form id="evaluator" class="studio-panel eval-form">
-<div class="field-row"><div>{text_field("Salida A", "variant-a", "Pega texto o JSON.", required=True)}</div>
-<div>{text_field("Salida B", "variant-b", "Pega texto o JSON.", required=True)}</div></div>
+<div class="suite-actions">
+<button id="add-case" type="button">Añadir caso</button><button id="open-suite" type="button">Importar batería JSON</button>
+<input id="import-suite" type="file" accept=".json,application/json" hidden>
+<button id="apply-suite" type="button" hidden>Cargar batería seleccionada</button>
+<button id="save-suite" type="button">Exportar batería JSON</button>
+</div>
+<p id="suite-status" class="studio-status" role="status">La batería exportada incluye las salidas y las reglas.</p>
+<div id="cases">
+<fieldset class="eval-case"><legend>Caso 1</legend>
+<label for="case-name">Nombre del caso</label><input id="case-name" data-case-field="name" maxlength="100" placeholder="Ejemplo: factura con total cero">
+<div class="field-row"><div><label for="variant-a">Salida A</label><textarea id="variant-a" data-case-field="a" placeholder="Pega texto o JSON." required></textarea></div>
+<div><label for="variant-b">Salida B</label><textarea id="variant-b" data-case-field="b" placeholder="Pega texto o JSON." required></textarea></div></div></fieldset>
+</div>
+<template id="case-template">
+<fieldset class="eval-case"><legend></legend><label>Nombre del caso <input data-case-field="name" maxlength="100"></label>
+<div class="field-row"><label>Salida A <textarea data-case-field="a" required></textarea></label>
+<label>Salida B <textarea data-case-field="b" required></textarea></label></div>
+<button type="button" data-remove-case>Quitar caso</button></fieldset>
+</template>
 <div class="field-row"><div>{text_field("Texto obligatorio, una condición por línea", "must")}</div>
 <div>{text_field("Texto prohibido, una condición por línea", "must-not")}</div></div>
 <div class="field-row"><div><label for="keys">Claves JSON obligatorias</label><input id="keys" placeholder="id, estado, total"></div>
@@ -129,7 +146,7 @@ def pages(options, skill_options):
 <p class="studio-status" id="rules-help">Usa un puntero JSON. Con <code>:</code> comprueba el tipo (<code>string</code>, <code>number</code>, <code>integer</code>, <code>boolean</code>, <code>object</code>, <code>array</code>, <code>null</code>). Con <code>=</code> compara un valor JSON. Usa <code>$</code> para la raíz.</p>
 <div class="studio-actions"><button type="submit" class="primary">Comparar salidas</button><button id="sample" type="button">Rellenar con un ejemplo</button><button id="export" type="button" disabled>Descargar informe .md</button></div>
 <p id="eval-status" class="studio-status" role="status"></p></form>
-<section id="eval-result" class="studio-panel eval-result" hidden><h2>Resultado por criterio</h2>
+<section id="eval-result" class="studio-panel eval-result" hidden><h2>Resultado por caso y criterio</h2>
 <div class="table-scroll"><table><thead><tr><th scope="col">Criterio</th><th scope="col">Salida A</th><th scope="col">Salida B</th></tr></thead><tbody id="results"></tbody></table></div>
 <p class="studio-status">Estos criterios comprueban reglas literales y estructura. Completa con revisión o pruebas para valorar exactitud.</p></section>'''
     checklist = f'''<div class="check-layout"><section class="studio-panel">
